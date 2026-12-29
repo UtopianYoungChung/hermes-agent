@@ -137,7 +137,8 @@ def group_transcript_append_entry(group: str, room_id, entry: dict) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
     fresh = not path.exists() or path.stat().st_size == 0
     payload = ((_gt_header(group, room_id) if fresh else "") + _gt_render(group, entry)).encode("utf-8")
-    fd = os.open(str(path), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    # O_BINARY: without it Windows translates every "\n" to "\r\n" and the entry is no longer verbatim.
+    fd = os.open(str(path), os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
     try:
         os.write(fd, payload)
     finally:

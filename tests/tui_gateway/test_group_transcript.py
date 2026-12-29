@@ -32,7 +32,8 @@ def test_append_writes_verbatim_with_header(tmp_path, monkeypatch):
     body = path.read_text(encoding="utf-8")
     assert body.startswith("# Room transcript — Think Tank\n")
     # body text is byte-identical, including blank lines, indentation and fences
-    assert "Line one.\n\n  indented > not a quote\n```\ncode\n```\n" in body
+    # (read as bytes: read_text() would hide a "\n" -> "\r\n" translation on Windows)
+    assert b"Line one.\n\n  indented > not a quote\n```\ncode\n```\n" in path.read_bytes()
     assert "<!-- id=e1 thread=t1 -->" in body
     assert "— research-methods-fellow" in body
 
